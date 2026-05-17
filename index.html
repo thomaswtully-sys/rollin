@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROLLIN — Find Your Ride</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111;
+      --border: #1e1e1e;
+      --border2: #2a2a2a;
+      --accent: #e85d04;
+      --text: #e0e0e0;
+      --muted: #888;
+      --dim: #555;
+      --dark: #444;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* HEADER */
+    header {
+      background: #0f0f0f;
+      border-bottom: 1px solid #1c1c1c;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+    }
+    .logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #fff;
+    }
+    .logo span { color: var(--accent); }
+    .location {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--dim);
+    }
+    .btn-post {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .btn-post:hover { background: #c94e00; }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      padding-bottom: 80px;
+      overflow-y: auto;
+    }
+
+    /* FILTERS */
+    .filter-row {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      border-bottom: 1px solid #1a1a1a;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .tab {
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      padding: 6px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      border-radius: 2px;
+      transition: color 0.15s;
+    }
+    .tab:hover { color: #fff; }
+    .tab.active { color: var(--accent); background: #1a0a00; }
+
+    /* CARDS */
+    .card-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+      animation: slideUp 0.3s ease both;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .destination {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .when {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+    .private-badge {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      padding: 3px 8px;
+      border-radius: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 2px;
+      color: #aaa;
+    }
+    .tag-duration {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--dim);
+    }
+    .dots { display: flex; gap: 3px; align-items: center; }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #333;
+    }
+    .dot.on { background: var(--accent); }
+    .card-bottom {
+      border-top: 1px solid #1a1a1a;
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .meet-line { display: flex; gap: 10px; align-items: baseline; }
+    .meet-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #444;
+    }
+    .meet-value { font-size: 13px; color: var(--muted); }
+    .card-actions { display: flex; align-items: center; gap: 10px; }
+    .rider-count {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      color: var(--dim);
+      letter-spacing: 1px;
+    }
+    .poster {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      color: var(--dark);
+      flex: 1;
+    }
+    .btn-join {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 6px 16px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.15s;
+    }
+    .btn-join:hover { background: var(--accent); border-color: var(--accent); }
+    .btn-join.joined { background: #1a0800; border-color: var(--accent); color: var(--accent); }
+
+    /* EMPTY STATE */
+    .empty {
+      text-align: center;
+      color: #444;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      letter-spacing: 1px;
+      padding: 60px 0;
+      line-height: 2;
+    }
+
+    /* DETAIL VIEW */
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      padding: 16px 16px 8px;
+      display: block;
+    }
+    .detail-card {
+      margin: 0 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px;
+    }
+    .detail-dest {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 30px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .detail-when {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px;
+      color: var(--accent);
+      margin-top: 4px;
+      margin-bottom: 20px;
+    }
+    .detail-row {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      padding: 10px 0;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .detail-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--dim);
+      min-width: 90px;
+    }
+    .detail-value {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 17px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .btn-join-lg {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+      margin-top: 20px;
+      margin-bottom: 12px;
+      transition: background 0.15s;
+    }
+    .btn-join-lg:hover { background: #c94e00; }
+    .btn-join-lg.joined { background: #1a0800; border: 1px solid var(--accent); color: var(--accent); }
+    .share-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .share-note {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      color: var(--dim);
+      letter-spacing: 1px;
+    }
+    .btn-share {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      color: #aaa;
+      padding: 6px 12px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .btn-share:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* POST FORM */
+    .form-card {
+      margin: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px;
+    }
+    .form-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .form-grid { display: flex; flex-direction: column; gap: 16px; }
+    .form-row { display: flex; gap: 12px; }
+    .form-row > * { flex: 1; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #666;
+    }
+    input, select {
+      background: #0a0a0a;
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: 'Barlow', sans-serif;
+      border-radius: 2px;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    select { cursor: pointer; }
+    .diff-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-diff {
+      background: #0a0a0a;
+      border: 1px solid var(--border2);
+      color: #666;
+      padding: 8px 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.15s;
+    }
+    .btn-diff:hover { color: var(--accent); border-color: var(--accent); }
+    .btn-diff.active { background: #1a0800; border-color: var(--accent); color: var(--accent); }
+    .toggle-wrap { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .toggle-track {
+      width: 44px; height: 24px;
+      border-radius: 12px;
+      background: #333;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .toggle-track.on { background: var(--accent); }
+    .toggle-thumb {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .toggle-track.on .toggle-thumb { transform: translateX(20px); }
+    .toggle-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+      margin-top: 4px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-submit:hover { background: #c94e00; }
+    .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+    .success-msg {
+      text-align: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      padding: 40px 0;
+      animation: pulse 0.8s ease infinite;
+    }
+
+    /* BOTTOM NAV */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #0f0f0f;
+      border-top: 1px solid #1c1c1c;
+      display: flex;
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 10px 0;
+      color: var(--dim);
+      transition: color 0.15s;
+    }
+    .nav-btn:hover { color: #fff; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-btn .nav-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; } 50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">ROLL<span>IN</span></div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="location">📍 Littleton, CO</span>
+        <button class="btn-post" id="btn-toggle-post">+ POST RIDE</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <nav>
+    <button class="nav-btn active" id="nav-rides" onclick="showFeed()">
+      <span class="nav-icon">🗓</span>
+      <span class="nav-label">RIDES</span>
+    </button>
+    <button class="nav-btn" id="nav-post" onclick="showPost()">
+      <span class="nav-icon" style="font-size:22px">+</span>
+      <span class="nav-label">POST</span>
+    </button>
+    <button class="nav-btn" id="nav-mine" onclick="showMyRides()">
+      <span class="nav-icon">🏍</span>
+      <span class="nav-label">MY RIDES</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+  const THEMES = ["Scenic","Twisties","Slab","ADV/Dirt","Food Run","Coffee","Bar Hop","Charity","Poker Run","Canyon Carve"];
+  const VIBES  = ["Chill","Spirited","Social","Solo-Friendly","No Cage Left Behind","Rain or Shine"];
+  const DIFFS  = ["Easy","Moderate","Challenging","Expert"];
+  const VIBE_COLORS = {
+    "Chill":"#4ade80","Spirited":"#f97316","Social":"#60a5fa",
+    "Solo-Friendly":"#a78bfa","No Cage Left Behind":"#facc15","Rain or Shine":"#94a3b8"
+  };
+  const DIFF_DOTS = {"Easy":1,"Moderate":2,"Challenging":3,"Expert":4};
+
+  let currentView = "feed";
+  let currentFilter = "All";
+  let selectedRideId = null;
+  let formPrivate = false;
+  let formDiff = "Easy";
+
+  let rides = [
+    { id:1, poster:"DirtRamirez",   destination:"Buc-ee's, Johnstown CO",   theme:"Food Run", vibe:"Chill",     difficulty:"Easy",       duration:"2 hrs",  meetPoint:"Littleton Harley-Davidson",       when:"Tomorrow, 9:00 AM",        riders:4, maxRiders:null, private:false, joined:false },
+    { id:2, poster:"FatWheelFred",  destination:"Red Rocks via Morrison",   theme:"Scenic",   vibe:"Spirited",  difficulty:"Moderate",   duration:"3 hrs",  meetPoint:"Starbucks, C-470 & Wadsworth",    when:"Sat, May 11 – 8:00 AM",    riders:7, maxRiders:10,  private:false, joined:false },
+    { id:3, poster:"MesaVerde_Mike",destination:"Kenosha Pass",             theme:"Scenic",   vibe:"Social",    difficulty:"Moderate",   duration:"5 hrs",  meetPoint:"McDonald's, Hwy 285 & Wadsworth", when:"Sun, May 12 – 7:30 AM",    riders:3, maxRiders:8,   private:false, joined:false },
+    { id:4, poster:"TwistSister",   destination:"Gold Hill Inn",            theme:"Twisties", vibe:"Spirited",  difficulty:"Challenging", duration:"4 hrs",  meetPoint:"DM for details",                  when:"Sat, May 11 – 6:30 AM",    riders:5, maxRiders:6,   private:true,  joined:false },
+  ];
+
+  function getRide(id) { return rides.find(r => r.id === id); }
+
+  function dotsHtml(level) {
+    return [1,2,3,4].map(i =>
+      `<span class="dot ${i <= level ? 'on' : ''}"></span>`
+    ).join('');
+  }
+
+  function cardHtml(ride, delay) {
+    const vc = VIBE_COLORS[ride.vibe];
+    return `
+      <div class="card" style="animation-delay:${delay}s" onclick="showDetail(${ride.id})">
+        <div class="card-top">
+          <div>
+            <div class="destination">${ride.destination}</div>
+            <div class="when">${ride.when}</div>
+          </div>
+          ${ride.private ? '<span class="private-badge">🔒 PRIVATE</span>' : ''}
+        </div>
+        <div class="tag-row">
+          <span class="tag" style="color:${vc};background:${vc}22;border-color:${vc}44">${ride.vibe}</span>
+          <span class="tag">${ride.theme}</span>
+          <span class="tag-duration">${ride.duration}</span>
+          <span class="dots">${dotsHtml(DIFF_DOTS[ride.difficulty])}</span>
+        </div>
+        <div class="card-bottom">
+          <div class="meet-line">
+            <span class="meet-label">MEET</span>
+            <span class="meet-value">${ride.meetPoint}</span>
+          </div>
+          <div class="card-actions">
+            <span class="rider-count">🏍 ${ride.riders}${ride.maxRiders ? '/'+ride.maxRiders : ''}</span>
+            <span class="poster">@${ride.poster}</span>
+            <button class="btn-join ${ride.joined ? 'joined' : ''}"
+              onclick="event.stopPropagation();toggleJoin(${ride.id})">
+              ${ride.joined ? '✓ IN' : 'JOIN'}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function showFeed(filter) {
+    if (filter) currentFilter = filter;
+    currentView = "feed";
+    selectedRideId = null;
+    updateNav("nav-rides");
+    document.getElementById("btn-toggle-post").textContent = "+ POST RIDE";
+
+    const visible = rides.filter(r => {
+      if (currentFilter === "My Rides") return r.joined;
+      if (currentFilter === "All") return !r.private;
+      return r.theme === currentFilter && !r.private;
+    });
+
+    const tabs = ["All","My Rides",...THEMES.slice(0,5)].map(f =>
+      `<button class="tab ${currentFilter===f?'active':''}" onclick="showFeed('${f}')">${f}</button>`
+    ).join('');
+
+    const cards = visible.length
+      ? visible.map((r,i) => cardHtml(r, i * 0.06)).join('')
+      : '<div class="empty">No rides posted yet.<br/>Be the first. 🏍️</div>';
+
+    document.getElementById("main").innerHTML = `
+      <div class="filter-row">${tabs}</div>
+      <div class="card-grid">${cards}</div>`;
+  }
+
+  function showDetail(id) {
+    selectedRideId = id;
+    currentView = "detail";
+    const r = getRide(id);
+    const vc = VIBE_COLORS[r.vibe];
+    document.getElementById("btn-toggle-post").textContent = "+ POST RIDE";
+
+    document.getElementById("main").innerHTML = `
+      <button class="back-btn" onclick="showFeed()">← BACK</button>
+      <div class="detail-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div class="detail-dest">${r.destination}</div>
+            <div class="detail-when">${r.when}</div>
+          </div>
+          ${r.private ? '<span class="private-badge">🔒 PRIVATE</span>' : ''}
+        </div>
+        <div>
+          <div class="detail-row"><span class="detail-label">THEME</span><span class="detail-value">${r.theme}</span></div>
+          <div class="detail-row"><span class="detail-label">VIBE</span><span class="detail-value" style="color:${vc}">${r.vibe}</span></div>
+          <div class="detail-row"><span class="detail-label">DIFFICULTY</span><span class="detail-value">${r.difficulty}</span></div>
+          <div class="detail-row"><span class="detail-label">DURATION</span><span class="detail-value">${r.duration}</span></div>
+          <div class="detail-row"><span class="detail-label">MEET POINT</span><span class="detail-value">${r.meetPoint}</span></div>
+          <div class="detail-row"><span class="detail-label">POSTED BY</span><span class="detail-value">@${r.poster}</span></div>
+          <div class="detail-row"><span class="detail-label">RIDERS</span><span class="detail-value">${r.riders}${r.maxRiders ? ' of '+r.maxRiders+' spots' : ' going'}</span></div>
+        </div>
+        <button class="btn-join-lg ${r.joined ? 'joined' : ''}" onclick="toggleJoin(${r.id});showDetail(${r.id})">
+          ${r.joined ? "✓ YOU'RE IN — TAP TO LEAVE" : "JOIN THIS RIDE"}
+        </button>
+        ${r.joined ? `
+        <div class="share-row">
+          <span class="share-note">Share with your crew:</span>
+          <button class="btn-share">📱 iMessage</button>
+          <button class="btn-share">💬 Copy Link</button>
+        </div>` : ''}
+      </div>`;
+  }
+
+  function showPost() {
+    currentView = "post";
+    formPrivate = false;
+    formDiff = "Easy";
+    updateNav("nav-post");
+    document.getElementById("btn-toggle-post").textContent = "← BACK";
+
+    document.getElementById("main").innerHTML = `
+      <div class="form-card">
+        <div class="form-title">POST A RIDE</div>
+        <div class="form-grid" id="form-grid">
+          <div class="field">
+            <label>DESTINATION *</label>
+            <input id="f-dest" placeholder="e.g. Buc-ee's, Johnstown CO" />
+          </div>
+          <div class="field">
+            <label>MEET POINT *</label>
+            <input id="f-meet" placeholder="e.g. Littleton HD parking lot" />
+          </div>
+          <div class="field">
+            <label>WHEN *</label>
+            <input id="f-when" placeholder="e.g. Tomorrow, 9:00 AM" />
+          </div>
+          <div class="field">
+            <label>DURATION *</label>
+            <input id="f-dur" placeholder="e.g. 2 hrs" />
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>THEME</label>
+              <select id="f-theme">${THEMES.map(t=>`<option>${t}</option>`).join('')}</select>
+            </div>
+            <div class="field">
+              <label>VIBE</label>
+              <select id="f-vibe">${VIBES.map(v=>`<option>${v}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="field">
+            <label>DIFFICULTY</label>
+            <div class="diff-row">
+              ${DIFFS.map(d=>`<button class="btn-diff ${d==='Easy'?'active':''}" onclick="setDiff('${d}')">${d}</button>`).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <div class="toggle-wrap" onclick="togglePrivate()">
+              <div class="toggle-track" id="toggle-track"><div class="toggle-thumb"></div></div>
+              <span class="toggle-text">🔒 PRIVATE RIDE — invite only</span>
+            </div>
+          </div>
+          <button class="btn-submit" id="btn-submit" onclick="submitRide()">POST THIS RIDE ⚡</button>
+        </div>
+      </div>`;
+
+    ["f-dest","f-meet","f-when","f-dur"].forEach(id =>
+      document.getElementById(id).addEventListener("input", checkForm)
+    );
+  }
+
+  function setDiff(d) {
+    formDiff = d;
+    document.querySelectorAll(".btn-diff").forEach(b => {
+      b.classList.toggle("active", b.textContent === d);
+    });
+  }
+
+  function togglePrivate() {
+    formPrivate = !formPrivate;
+    document.getElementById("toggle-track").classList.toggle("on", formPrivate);
+  }
+
+  function checkForm() {
+    const ok = ["f-dest","f-meet","f-when","f-dur"].every(id => document.getElementById(id)?.value.trim());
+    const btn = document.getElementById("btn-submit");
+    if (btn) btn.disabled = !ok;
+  }
+
+  function submitRide() {
+    const dest = document.getElementById("f-dest").value.trim();
+    const meet = document.getElementById("f-meet").value.trim();
+    const when = document.getElementById("f-when").value.trim();
+    const dur  = document.getElementById("f-dur").value.trim();
+    if (!dest || !meet || !when || !dur) return;
+
+    const newRide = {
+      id: Date.now(),
+      poster: "You",
+      destination: dest,
+      meetPoint: meet,
+      when: when,
+      duration: dur,
+      theme: document.getElementById("f-theme").value,
+      vibe: document.getElementById("f-vibe").value,
+      difficulty: formDiff,
+      private: formPrivate,
+      riders: 1,
+      maxRiders: null,
+      joined: true,
+    };
+    rides.unshift(newRide);
+
+    document.getElementById("form-grid").innerHTML =
+      '<div class="success-msg">🏍️ RIDE POSTED.<br/>LET\'S GO.</div>';
+
+    setTimeout(() => { currentFilter = "All"; showFeed(); }, 1800);
+  }
+
+  function toggleJoin(id) {
+    const r = getRide(id);
+    r.joined = !r.joined;
+    r.riders += r.joined ? 1 : -1;
+  }
+
+  function showMyRides() {
+    currentFilter = "My Rides";
+    showFeed("My Rides");
+    updateNav("nav-mine");
+  }
+
+  function updateNav(activeId) {
+    ["nav-rides","nav-post","nav-mine"].forEach(id => {
+      document.getElementById(id)?.classList.toggle("active", id === activeId);
+    });
+  }
+
+  document.getElementById("btn-toggle-post").addEventListener("click", () => {
+    currentView === "post" ? showFeed() : showPost();
+  });
+
+  showFeed();
+</script>
+</body>
+</html>
